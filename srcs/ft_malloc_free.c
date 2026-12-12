@@ -1,28 +1,5 @@
 #include "ft_malloc.h"
 
-t_bloc *find_bloc_in_zones(void *ptr, t_zone **found_zone)
-{
-	t_zone *zone = g_zone;
-	char *zone_start;
-	char *zone_end;
-	t_bloc *block;
-
-	while (zone)
-	{
-		zone_start = (char *)zone + sizeof(t_zone);
-		zone_end = (char *)zone + zone->size;
-		if ((char *)ptr >= zone_start && (char *)ptr < zone_end)
-		{
-			block = (t_bloc *)((char *)ptr - sizeof(t_bloc));
-			*found_zone = zone;
-			return block;
-		}
-		zone = zone->next;
-	}
-	*found_zone = NULL;
-	return NULL;
-}
-
 static void free_large_allocation(t_zone *zone)
 {
 	t_zone *prev = g_zone;

@@ -57,7 +57,7 @@ t_bloc	*request_space(size_t size);
 // |														|
 // # ====================================================== #
 
-t_bloc *find_bloc_in_zones(void *ptr, t_zone **found_zone);
+t_bloc	*find_bloc_in_zones(void *ptr, t_zone **found_zone);
 
 // # ====================================================== #
 // |														|
