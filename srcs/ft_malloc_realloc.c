@@ -34,7 +34,7 @@ static void *resize_in_place(t_zone *zone, t_bloc *block, size_t size)
 	t_bloc *next_block = get_next_block(block, zone);
 	t_bloc *new_free;
 
-	if (!next_block || block->size + next_block->size < size + sizeof(t_bloc))
+	if (!next_block || !check_size_overflow(size, sizeof(t_bloc)) || block->size + next_block->size < size + sizeof(t_bloc))
 		return NULL;
 	remove_free_block(zone, next_block);
 	block->size += next_block->size;
@@ -44,10 +44,10 @@ static void *resize_in_place(t_zone *zone, t_bloc *block, size_t size)
 	return (char *)block + sizeof(t_bloc);
 }
 
-static void *resize_with_copy(void *ptr, size_t old_size, size_t size)
+static void *resize_with_copy(void *ptr, size_t old_requested_size, size_t size)
 {
 	void *new_ptr = malloc(size);
-	size_t copy_size = old_size < size ? old_size : size;
+	size_t copy_size = old_requested_size < size ? old_requested_size : size;
 
 	if (!new_ptr)
 		return NULL;
@@ -61,7 +61,6 @@ void *realloc(void *ptr, size_t size)
 	t_zone *zone;
 	t_bloc *block;
 	void *new_ptr;
-	size_t old_size;
 
 	if (!ptr)
 		return malloc(size);
@@ -73,9 +72,8 @@ void *realloc(void *ptr, size_t size)
 	block = find_bloc_in_zones(ptr, &zone);
 	if (!block || !zone || block->is_free)
 		return NULL;
-	old_size = block->size - sizeof(t_bloc);
 	new_ptr = resize_in_place(zone, block, size);
 	if (new_ptr)
 		return new_ptr;
-	return resize_with_copy(ptr, old_size, size);
+	return resize_with_copy(ptr, block->requested_size, size);
 }

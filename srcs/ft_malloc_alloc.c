@@ -11,10 +11,22 @@ t_type get_zone_type(size_t size)
 
 size_t round_up_page_size(size_t size)
 {
-	size_t page_size = sysconf(_SC_PAGE_SIZE);
+	long	result_sysconf = sysconf(_SC_PAGE_SIZE);
+
+	if (result_sysconf <= 0)
+		return 0;
+
+	size_t	page_size = result_sysconf;
+	size_t	left_for_round_up;
 
 	if (size % page_size != 0)
-		size += page_size - (size % page_size);
+	{
+		left_for_round_up = page_size - (size % page_size);
+		if (!check_size_overflow(size, left_for_round_up))
+			return 0;
+		else
+			size += left_for_round_up;
+	}
 	return size;
 }
 
@@ -28,6 +40,8 @@ t_bloc *allocate_from_zone(t_type type, size_t size)
 
 	data_size = get_data_size(type);
 	total_size = round_up_page_size(sizeof(t_zone) + data_size);
+	if (total_size == 0)
+		return NULL;
 	new_zone = mmap(NULL, total_size, PROT_READ | PROT_WRITE,
 		MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (new_zone == (void *)-1)
@@ -53,7 +67,11 @@ t_bloc *allocate_large(size_t size)
 	t_zone *new_zone = NULL;
 	t_bloc *new_bloc = NULL;
 
+	if (!check_size_overflow(size, sizeof(t_zone) + sizeof(t_bloc)))
+		return NULL;
 	total_size = round_up_page_size(sizeof(t_zone) + sizeof(t_bloc) + size);
+	if (total_size == 0)
+		return NULL;
 	new_zone = mmap(NULL, total_size, PROT_READ | PROT_WRITE,
 		MAP_PRIVATE | MAP_ANON, -1, 0);
 	if (new_zone == (void *)-1)
@@ -66,6 +84,7 @@ t_bloc *allocate_large(size_t size)
 	new_bloc->is_free = 0;
 	new_bloc->next = NULL;
 	new_bloc->size = size + sizeof(t_bloc);
+	new_bloc->requested_size = size;
 	g_zone = new_zone;
 	return new_bloc;
 }

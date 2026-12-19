@@ -13,11 +13,11 @@ static char *get_zone_name(t_type type)
 static size_t print_block(t_bloc *block)
 {
 	char *start = (char *)block + sizeof(t_bloc);
-	char *end = (char *)block + block->size;
-	size_t size = block->size - sizeof(t_bloc);
+	char *end = start + block->requested_size;
+	size_t size = block->requested_size;
 
 	if (!block->is_free)
-		ft_printf("%p - %p : %d bytes\n", start, end, (int)size);
+		ft_printf("%p - %p : %zu bytes\n", start, end, size);
 	return block->is_free ? 0 : size;
 }
 
@@ -27,10 +27,15 @@ static size_t print_zone_blocks(t_zone *zone)
 	char *zone_end = (char *)zone + zone->size;
 	size_t total = 0;
 
-	while ((char *)block < zone_end)
-	{
+	if (zone->type == LARGE)
 		total += print_block(block);
-		block = (t_bloc *)((char *)block + block->size);
+	else
+	{
+		while ((char *)block < zone_end)
+		{
+			total += print_block(block);
+			block = (t_bloc *)((char *)block + block->size);
+		}
 	}
 	return total;
 }
@@ -51,5 +56,5 @@ void show_alloc_mem(void)
 		total += print_zone(zone);
 		zone = zone->next;
 	}
-	ft_printf("Total : %d bytes\n", (int)total);
+	ft_printf("Total : %zu bytes\n", total);
 }

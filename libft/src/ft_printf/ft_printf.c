@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_printf.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: marvin <marvin@student.42.fr>              +#+  +:+       +#+        */
+/*   By: artheon <artheon@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/11/13 07:08:55 by marvin            #+#    #+#             */
-/*   Updated: 2024/03/15 14:14:54 by marvin           ###   ########.fr       */
+/*   Updated: 2026/12/19 21:25:32 by artheon          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,25 +19,28 @@ int	ft_putchar(int c)
 	return (1);
 }
 
-int	formatprint(va_list args, const char format)
+int	formatprint(va_list args, const char *format)
 {
 	int	ftaille;
 
 	ftaille = 0;
-	if (format == 'c')
+	if (*format == 'c')
 		ftaille += ft_putchar(va_arg(args, int));
-	else if (format == 's')
+	else if (*format == 's')
 		ftaille += ft_putstr(va_arg(args, char *));
-	else if (format == 'p')
+	else if (*format == 'p')
 		ftaille += ft_putptr(va_arg(args, unsigned long long *));
-	else if (format == 'd' || format == 'i' )
+	else if (*format == 'd' || *format == 'i' )
 		ftaille += ft_putnbr(va_arg(args, int));
-	else if (format == 'u')
+	else if (*format == 'u')
 		ftaille += ft_uputnbr(va_arg(args, unsigned int));
-	else if (format == 'x' || format == 'X')
-		ftaille += convert_to_hexadecimal(va_arg(args, unsigned int), format);
-	else if (format == '%')
+	else if (*format == 'x' || *format == 'X')
+		ftaille += convert_to_hexadecimal(va_arg(args, unsigned int), *format);
+	else if (*format == '%')
 		ftaille += ft_percent();
+	else if (*format == 'z' && *(format + 1) == 'u')
+		ftaille += ft_putsizet(va_arg(args, size_t));
+
 	return (ftaille);
 }
 
@@ -56,8 +59,11 @@ int	ft_printf(const char *format, ...)
 	{
 		if (format[i] == '%')
 		{
-			taille += formatprint(args, format[i + 1]);
-			i++;
+			taille += formatprint(args, format + i + 1);
+			if (format[i + 1] == 'z' && format[i + 2] == 'u')
+				i += 2;
+			else
+				i++;
 		}
 		else
 			taille += ft_putchar(format[i]);

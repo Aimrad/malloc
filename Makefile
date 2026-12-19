@@ -1,6 +1,8 @@
 # Verif HOSTTYPE ENV
 
-ifeq ($(HOSTTYPE),)
+ifeq ($(origin HOSTTYPE), environment)
+	HOSTTYPE := $(HOSTTYPE)_$(shell uname -s)
+else ifeq ($(HOSTTYPE),)
 	HOSTTYPE := $(shell uname -m)_$(shell uname -s)
 endif
 
@@ -12,10 +14,10 @@ LIBFT		= libft
 SRC_DIR		= srcs/
 OBJ_DIR		= obj/
 CC			= gcc
-CFLAGS		= -Wall -Werror -Wextra
+CFLAGS		= -Wall -Werror -Wextra -fPIC
 DEBUGFLAGS	= -g3 -O0
 TEST_NAME	= malloc_test
-TEST_SRC	= tests/test_malloc.c
+TEST_SRC	= tests/preload_test.c
 RM			= rm -f
 AR			= ar rcs
 
@@ -49,11 +51,11 @@ debug:		$(LIBFT)/libft.a
 			@echo "$(GREEN)debug executable compiled!$(DEF_COLOR)"
 
 test:		$(LIBFT)/libft.a
-			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
+			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -DMALLOC_TEST -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
 			@./$(TEST_NAME)
 
 test-debug:	$(LIBFT)/libft.a
-			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
+			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -DMALLOC_TEST -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
 
 test-valgrind:	test-debug
 			@valgrind --leak-check=full --error-exitcode=1 ./$(TEST_NAME)
@@ -61,12 +63,9 @@ test-valgrind:	test-debug
 $(LIBFT)/libft.a:
 			@$(MAKE) -C $(LIBFT)
 
-$(NAME):	$(OBJ)
-			@make -C $(LIBFT)
-			@cp libft/libft.a .
-			@mv libft.a $(NAME)
-			@if [ ! -e libft_malloc.so ]; then ln -s $(NAME) libft_malloc.so; fi
-			@$(AR) $(NAME) $(OBJ)
+$(NAME):	$(OBJ) $(LIBFT)/libft.a
+			@$(CC) -shared -o $(NAME) $(OBJ) $(LIBFT)/libft.a
+			@ln -sf $(NAME) libft_malloc.so
 			@echo "$(GREEN)malloc compiled!$(DEF_COLOR)"
 
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c | $(OBJF)

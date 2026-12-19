@@ -5,7 +5,7 @@ INCLUDES	=	./include
 SRCS_DIR 	=	src/
 OBJS_DIR	=	obj/
 CC			=	gcc
-CFLAGS		=	-Wall -Werror -Wextra -I
+CFLAGS		=	-Wall -Werror -Wextra -fPIC -I
 RM			=	rm -f
 AR			=	ar rcs
 
@@ -46,7 +46,7 @@ FTLST		=	ft_lstadd_back ft_lstadd_front ft_lstclear ft_lstdelone \
 
 FTPRINTF_DIR	=	ft_printf/
 FTPRINTF		=	convertToHexadecimal ft_percent ft_printf ft_putnbr ft_putptr \
-					ft_putstr ft_uputnbr
+					ft_putstr ft_uputnbr ft_putsizet
 
 GET_NEXT_LINE_DIR	=	get_next_line/
 GET_NEXT_LINE		=	get_next_line_utils get_next_line

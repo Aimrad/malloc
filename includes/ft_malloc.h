@@ -13,6 +13,8 @@
 # include <sys/stat.h>
 # include <sys/types.h>
 # include <unistd.h>
+# include <stdint.h>
+#include <stddef.h>
 
 typedef enum zone_type
 {
@@ -25,7 +27,7 @@ typedef struct bloc_header
 {
 	bool				is_free;
 	size_t				size;
-	char				padding[8];
+	size_t				requested_size;
 	struct bloc_header	*next;
 } t_bloc;
 
@@ -69,12 +71,19 @@ size_t 	get_data_size(t_type type);
 t_bloc	*split_block(t_bloc *bloc, size_t size);
 void	insert_bloc(t_zone *zone, t_bloc *insert);
 t_bloc	*find_free_space(size_t size);
+bool	check_size_overflow(size_t first, size_t second);
 
 // # ====================================================== #
 // |														|
 // |					ft_malloc.c							|
 // |														|
 // # ====================================================== #
+
+#ifdef MALLOC_TEST
+# define free ft_free
+# define malloc ft_malloc
+# define realloc ft_realloc
+#endif
 
 void	free(void *ptr);
 void	*malloc(size_t size);
