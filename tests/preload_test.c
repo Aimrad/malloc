@@ -26,5 +26,7 @@ int main(void)
 
 	free(tiny);
 	show_alloc_mem();
+	free(small);
+	free(large);
 	return 0;
 }

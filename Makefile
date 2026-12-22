@@ -48,14 +48,14 @@ all:		$(NAME)
 
 debug:		$(LIBFT)/libft.a
 			@$(CC) $(DEBUGFLAGS) -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o a.out
-			@echo "$(GREEN)debug executable compiled!$(DEF_COLOR)"
+			@echo -e "$(GREEN)debug executable compiled!$(DEF_COLOR)"
 
 test:		$(LIBFT)/libft.a
-			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -DMALLOC_TEST -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
+			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
 			@./$(TEST_NAME)
 
 test-debug:	$(LIBFT)/libft.a
-			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -DMALLOC_TEST -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
+			@$(CC) $(CFLAGS) $(DEBUGFLAGS) -I$(INCLUDE) -I$(LIBFT)/include $(SRC) $(TEST_SRC) $(LIBFT)/libft.a -o $(TEST_NAME)
 
 test-valgrind:	test-debug
 			@valgrind --leak-check=full --error-exitcode=1 ./$(TEST_NAME)
@@ -66,10 +66,10 @@ $(LIBFT)/libft.a:
 $(NAME):	$(OBJ) $(LIBFT)/libft.a
 			@$(CC) -shared -o $(NAME) $(OBJ) $(LIBFT)/libft.a
 			@ln -sf $(NAME) libft_malloc.so
-			@echo "$(GREEN)malloc compiled!$(DEF_COLOR)"
+			@echo -e "$(GREEN)malloc compiled!$(DEF_COLOR)"
 
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c | $(OBJF)
-			@echo "$(YELLOW)Compiling: $< $(DEF_COLOR)"
+			@echo -e "$(YELLOW)Compiling: $< $(DEF_COLOR)"
 			@$(CC) $(CFLAGS) -I$(INCLUDE) -c $< -o $@
 
 $(OBJF):
@@ -78,7 +78,7 @@ $(OBJF):
 clean:
 			@$(RM) -rf $(OBJ_DIR)
 			@make clean -C $(LIBFT)
-			@echo "$(BLUE)malloc object files cleaned!$(DEF_COLOR)"
+			@echo -e "$(BLUE)malloc object files cleaned!$(DEF_COLOR)"
 
 fclean:		clean
 			@$(RM) -f $(NAME)
@@ -86,11 +86,11 @@ fclean:		clean
 			@$(RM) libft_malloc.so
 			@$(RM) a.out
 			@$(RM) $(TEST_NAME)
-			@echo "$(CYAN)malloc executable files cleaned!$(DEF_COLOR)"
-			@echo "$(CYAN)libft executable files cleaned!$(DEF_COLOR)"
+			@echo -e "$(CYAN)malloc executable files cleaned!$(DEF_COLOR)"
+			@echo -e "$(CYAN)libft executable files cleaned!$(DEF_COLOR)"
 
 re:			fclean all
-			@echo "$(GREEN)Cleaned and rebuilt everything for malloc!$(DEF_COLOR)"
+			@echo -e "$(GREEN)Cleaned and rebuilt everything for malloc!$(DEF_COLOR)"
 
 norm:
 			@norminette $(SRC) $(INCLUDE) $(LIBFT) | grep -v Norme -B1 || true
